@@ -16,7 +16,7 @@ function element(tag,value,cls){
  const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;
 }
 async function request(op,body={}){
- const response=await fetch(api+'/api/admin/'+op,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{...(key?{Authorization:'Bearer '+key}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const response=await fetch(api+'/api/admin/'+op,{method:'POST',signal:AbortSignal.timeout(8500),credentials:'omit',cache:'no-store',redirect:'error',headers:{...(key?{Authorization:'Bearer '+key}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});
  const result=await response.json();
  if(!response.ok)throw Error(result.error||'server');
  return result;
@@ -32,6 +32,10 @@ function failure(e){
  if(['admin','pair'].includes(e.message))logout();
  if(e.message==='pair'){$('config').hidden=false;$('pairLabel').hidden=false;}
  $('status').textContent=msg[e.message]||'Панель временно недоступна. На компьютере откройте Smartwardrop-Start и повторите вход.';
+ if(onPages&&api===local&&!msg[e.message]){
+  $('status').textContent='Браузер не смог открыть панель через сайт. ';
+  const direct=element('a','Войти на этом компьютере');direct.href=local+'/admin';direct.style.color='inherit';$('status').append(direct);
+ }
 }
 $('gate').onsubmit=async e=>{
  e.preventDefault();
