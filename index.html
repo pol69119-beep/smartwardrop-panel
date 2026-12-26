@@ -1,15 +1,13 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smartwardrop · Управление</title><link rel="stylesheet" href="./admin.css"><script defer src="./admin.js"></script>
+<meta name="smartwardrop-api" content="">
+<title>Smartwardrop · Управление</title><link rel="stylesheet" href="./admin.css"><script defer src="./admin.js?v=16b"></script>
 </head><body>
 <header><div class="word">Smartwardrop</div><small>Панель управления</small><button id="forget" hidden>Отвязать браузер</button><button id="leave" hidden>Выйти</button></header>
 <main id="box" class="auth"><small id="mode">Панель владельца</small><h1>Вход в панель</h1>
 <form id="gate"><label>PIN-код<input type="password" id="secret" autocomplete="off" placeholder="••••" inputmode="numeric" pattern="[0-9]{4,10}" maxlength="10" required></label>
 <button id="enter" class="gold">Войти</button>
-<details id="config" hidden><summary>Подключение сервера</summary>
-<label>Адрес сервера<input id="server" type="url" autocomplete="off"></label>
-<label id="pairLabel">Ключ для первой привязки<input type="password" id="pair" autocomplete="off"></label>
-<small>На своём компьютере запустите локальный сервер. Для облака один раз укажите адрес Workers и ключ владельца.</small></details>
+<div id="config" hidden><label id="pairLabel">Ключ для первой привязки<input type="password" id="pair" autocomplete="off"></label></div>
 </form></main>
 <div id="status" role="status"></div>
 <main id="desk" hidden>

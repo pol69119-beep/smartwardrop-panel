@@ -2,18 +2,16 @@
 const $=id=>document.getElementById(id);
 const local='http://127.0.0.1:8787';
 const onPages=location.hostname.endsWith('.github.io');
-let api=onPages?(localStorage.getItem('server')||local):location.origin;
+const remote=document.querySelector('meta[name=smartwardrop-api]')?.content;
+const api=onPages?(remote||local):location.origin;
 let key='',timer,serial=0,page=0,logPage=0,expire;
 const deviceKey=()=> 'wardrobe:device:'+api;
 function updateOptions(){
- $('server').value=api;
- $('config').hidden=!onPages;
- $('config').open=onPages&&api!==local&&!localStorage.getItem(deviceKey());
- $('pairLabel').hidden=!onPages||!!localStorage.getItem(deviceKey())&&api===$('server').value;
- $('mode').textContent=api===local?'Локальная панель':'Личный кабинет';
+ $('config').hidden=!onPages||!remote||!!localStorage.getItem(deviceKey());
+ $('pairLabel').hidden=false;
+ $('mode').textContent='Доступ владельца';
 }
 updateOptions();
-$('server').oninput=()=>{$('pairLabel').hidden=false};
 function element(tag,value,cls){
  const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;
 }
@@ -32,20 +30,16 @@ function logout(){
 function failure(e){
  const msg={admin:'Неверный PIN или сессия истекла',pair:'Сначала привяжите этот браузер в настройках подключения.',slow:'Слишком много попыток. Попробуйте позже.',disabled:'PIN ещё не настроен на сервере.',origin:'Этот адрес панели не разрешён сервером.'};
  if(['admin','pair'].includes(e.message))logout();
- if(e.message==='pair'){$('config').open=true;$('pairLabel').hidden=false;}
- $('status').textContent=msg[e.message]||'Нет связи с сервером. Проверьте адрес и убедитесь, что сервер запущен.';
+ if(e.message==='pair'){$('config').hidden=false;$('pairLabel').hidden=false;}
+ $('status').textContent=msg[e.message]||'Панель временно недоступна. На компьютере откройте Smartwardrop-Start и повторите вход.';
 }
 $('gate').onsubmit=async e=>{
  e.preventDefault();
- const address=$('server').value.trim().replace(/\/$/,'');
- if(onPages&&address!==local&&!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(address)){$('status').textContent='Укажите адрес сервера workers.dev';return;}
- if(onPages)api=address;
  const pin=$('secret').value,pair=$('pair').value.trim();
  $('secret').value=$('pair').value='';$('enter').disabled=true;
  try{
   const result=await request('unlock',{pin,device:localStorage.getItem(deviceKey()),pair});
   if(result.device)localStorage.setItem(deviceKey(),result.device);
-  if(onPages)localStorage.setItem('server',api);
   key=result.session;
   expire=setTimeout(logout,1800000);await query();
  }catch(e){failure(e)}finally{$('enter').disabled=false}
