@@ -1,0 +1,28 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smartwardrop · Управление</title><link rel="stylesheet" href="./admin.css"><script defer src="./admin.js"></script>
+</head><body>
+<header><div class="word">Smartwardrop</div><small>Панель управления</small><button id="forget" hidden>Отвязать браузер</button><button id="leave" hidden>Выйти</button></header>
+<main id="box" class="auth"><small id="mode">Панель владельца</small><h1>Вход в панель</h1>
+<form id="gate"><label>PIN-код<input type="password" id="secret" autocomplete="off" placeholder="••••" inputmode="numeric" pattern="[0-9]{4,10}" maxlength="10" required></label>
+<button id="enter" class="gold">Войти</button>
+<details id="config" hidden><summary>Подключение сервера</summary>
+<label>Адрес сервера<input id="server" type="url" autocomplete="off"></label>
+<label id="pairLabel">Ключ для первой привязки<input type="password" id="pair" autocomplete="off"></label>
+<small>На своём компьютере запустите локальный сервер. Для облака один раз укажите адрес Workers и ключ владельца.</small></details>
+</form></main>
+<div id="status" role="status"></div>
+<main id="desk" hidden>
+<div class="between"><h1>Обзор</h1><button id="refresh">Обновить</button></div>
+<small id="services"></small><div class="metrics" id="metrics"></div>
+<div class="split"><section><div class="between"><h2>Подборы</h2><small>7 дней · UTC</small></div><div id="chart"></div></section>
+<section><h2>Бесплатный тариф</h2><form id="limits"><div class="dual"><label>Подборов за всё время<input id="looks" type="number" min="0" max="100000" required></label>
+<label>Вещей одновременно<input id="items" type="number" min="0" max="100000" required></label></div>
+<div class="between"><small>Для всех бесплатных аккаунтов</small><button class="gold">Сохранить</button></div></form></section></div>
+<section class="people"><div class="between"><h2>Подписки и активность</h2><select id="period" aria-label="Период"><option value="7">За 7 дней</option><option value="30" selected>За 30 дней</option><option value="0">За всё время</option></select></div>
+<div id="extra"></div><small id="summary"></small><br><small>Первые две метрики учитывают уникальные аккаунты. Нажатие «Оформить» не означает оплату.</small></section>
+<section class="people"><div class="between"><h2>Аккаунты</h2><input id="find" type="search" placeholder="Поиск по почте" aria-label="Поиск по почте"></div>
+<div class="scroll"><table><thead><tr><th>Почта</th><th>Тариф</th><th>Вещи</th><th>Бесплатные</th><th>Всего подборов</th><th>Активность</th><th>Управление</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pager" id="navigation"></div><p id="empty">Пока нет аккаунтов</p><small>Поиск по почте применяется и к истории подписок. Изменение тарифа не списывает деньги.</small></section>
+<section class="people"><h2>История подписок</h2><div class="scroll"><table><thead><tr><th>Дата и время</th><th>Почта</th><th>Событие</th><th>Срок Pro</th></tr></thead><tbody id="journal"></tbody></table></div><p id="noLog">За этот период изменений нет</p><div class="pager" id="logNav"></div></section>
+</main></body></html>
