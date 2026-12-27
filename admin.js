@@ -6,12 +6,28 @@ const remote=document.querySelector('meta[name=smartwardrop-api]')?.content;
 const api=onPages?(remote||local):location.origin;
 let key='',timer,serial=0,page=0,logPage=0,expire;
 const deviceKey=()=> 'wardrobe:device:'+api;
+const pendingKey='smartwardrop:owner';
+let paired=location.hash==='#verified'&&sessionStorage.getItem(pendingKey);
+const denied=location.hash==='#denied';
+if(location.hash)history.replaceState(null,'',location.pathname);
+if(!paired)sessionStorage.removeItem(pendingKey);
 function updateOptions(){
- $('config').hidden=!onPages||!remote||!!localStorage.getItem(deviceKey());
- $('pairLabel').hidden=false;
- $('mode').textContent='Доступ владельца';
+ const needsPair=onPages&&remote&&!localStorage.getItem(deviceKey())&&!paired;
+ $('config').hidden=!needsPair;
+ $('gate').hidden=!!needsPair;
+ $('mode').textContent=paired?'Аккаунт подтверждён':'Доступ владельца';
 }
+$('owner').onclick=async()=>{
+ $('owner').disabled=true;
+ try{
+  const result=await request('google');
+  if(new URL(result.url).origin!=='https://accounts.google.com')throw Error('server');
+  sessionStorage.setItem(pendingKey,result.challenge);
+  location.assign(result.url);
+ }catch(e){failure(e);$('owner').disabled=false}
+};
 updateOptions();
+if(denied)$('status').textContent='Этот аккаунт не является владельцем панели.';
 function element(tag,value,cls){
  const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;
 }
@@ -23,15 +39,15 @@ async function request(op,body={}){
 }
 function logout(){
  serial++;clearTimeout(timer);clearTimeout(expire);key='';page=logPage=0;
- for(const id of ['find','secret','pair','looks','items'])$(id).value='';
+ for(const id of ['find','secret','looks','items'])$(id).value='';
  for(const id of ['rows','chart','metrics','journal','extra','status','summary','navigation','logNav','services'])$(id).replaceChildren();
  $('desk').hidden=$('leave').hidden=$('forget').hidden=true;$('box').hidden=false;updateOptions();
 }
 function failure(e){
- const msg={admin:'Неверный PIN или сессия истекла',pair:'Сначала привяжите этот браузер в настройках подключения.',slow:'Слишком много попыток. Попробуйте позже.',disabled:'PIN ещё не настроен на сервере.',origin:'Этот адрес панели не разрешён сервером.'};
+ const msg={admin:'Неверный PIN или сессия истекла',pair:'Подтвердите аккаунт владельца через Google.',slow:'Слишком много попыток. Попробуйте позже.',disabled:'PIN ещё не настроен на сервере.',origin:'Этот адрес панели не разрешён сервером.'};
  if(['admin','pair'].includes(e.message))logout();
- if(e.message==='pair'){$('config').hidden=false;$('pairLabel').hidden=false;}
- $('status').textContent=msg[e.message]||'Панель временно недоступна. На компьютере откройте Smartwardrop-Start и повторите вход.';
+ if(e.message==='pair'){localStorage.removeItem(deviceKey());sessionStorage.removeItem(pendingKey);paired=false;updateOptions()}
+ $('status').textContent=msg[e.message]||'Панель временно недоступна. Проверьте соединение и повторите вход.';
  if(onPages&&api===local&&!msg[e.message]){
   $('status').textContent='Браузер не смог открыть панель через сайт. ';
   const direct=element('a','Войти на этом компьютере');direct.href=local+'/admin';direct.style.color='inherit';$('status').append(direct);
@@ -39,11 +55,11 @@ function failure(e){
 }
 $('gate').onsubmit=async e=>{
  e.preventDefault();
- const pin=$('secret').value,pair=$('pair').value.trim();
- $('secret').value=$('pair').value='';$('enter').disabled=true;
+ const pin=$('secret').value,pair=paired||'';
+ $('secret').value='';$('enter').disabled=true;
  try{
   const result=await request('unlock',{pin,device:localStorage.getItem(deviceKey()),pair});
-  if(result.device)localStorage.setItem(deviceKey(),result.device);
+  if(result.device){localStorage.setItem(deviceKey(),result.device);paired=false;sessionStorage.removeItem(pendingKey)}
   key=result.session;
   expire=setTimeout(logout,1800000);await query();
  }catch(e){failure(e)}finally{$('enter').disabled=false}
