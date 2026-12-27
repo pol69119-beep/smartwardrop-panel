@@ -19,6 +19,20 @@ small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#e6d3a6
 .grid h2{margin-top:14px}.grid p{font-size:16px}
 article{max-width:770px;margin:auto;padding:55px 0 75px}article h1{font-size:clamp(33px,5vw,62px);overflow-wrap:anywhere;hyphens:auto}article h2{margin-top:40px}
 @media(max-width:740px){.hero,.grid{grid-template-columns:1fr;gap:26px;padding:38px 0}.hero svg{max-height:310px}.grid p{margin-bottom:0}header,footer{padding:20px 0}article{padding:32px 0}}
+@font-face{font-family:Inter;src:url(fonts/inter-cyrillic-wght-normal.woff2);unicode-range:U+0400-052F;font-display:swap;font-weight:100 900}
+@font-face{font-family:Playfair;src:url(fonts/playfair-display-cyrillic-wght-normal.woff2);unicode-range:U+0400-052F;font-display:swap;font-weight:400 900}
+body{background:#081e18;font-family:Inter,system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 87% 20%,#2a735957,transparent 58%);animation:glow 11s ease-in-out infinite alternate}
+h1,h2{font-family:Playfair,Georgia,serif;line-height:1.16}
+article h1{font-size:clamp(26px,5vw,58px)}
+article{animation:rise .75s ease-out}
+a{transition:color .25s,background .25s,transform .25s}
+a:active{color:white;transform:scale(.97)}
+article>a{display:inline-block;border:1px solid #e6d3a68a;border-radius:48px;padding:12px 22px;text-decoration:none}
+article>a:hover{background:#e6d3a6;color:#10271d;transform:translateY(-3px)}
+@keyframes rise{from{opacity:0;transform:translateY(15px)}}
+@keyframes glow{to{transform:translateX(-22%) scale(1.5)}}
+@media(prefers-reduced-motion:reduce){*,body:before{animation:none;transition:none}}
 </style></head>
 <body><header><a class="brand" href="./">Smartwardrop</a><a href="mailto:pol905353@gmail.com">Написать в поддержку</a></header>
 <main><article><small>Smartwardrop · 27 декабря 2026 г.</small>
